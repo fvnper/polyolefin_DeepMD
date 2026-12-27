@@ -1,0 +1,101 @@
+# TraPPE United atom Polyethylene
+
+units		metal	                                     #Angstroms, g/mol, etc.
+atom_style      molecular           	                     #Molecule + charge
+
+read_data       Smallbox1_20PE22C_1ns.data
+log             log_800K.1PE
+
+group           carbon type 1
+
+pair_style      lj/cut 5.0
+pair_coeff      1 1 0.003958768 3.95
+bond_style      harmonic
+bond_coeff      1 19.4933552 1.54
+angle_style     harmonic
+angle_coeff     1 2.67995152 114
+dihedral_style  multi/harmonic
+dihedral_coeff  1 0.08694 0.173787 0.0117 -0.27245256 0.0
+improper_style  none
+
+neighbor	0.4 bin
+neigh_modify	every 10 one 10000
+
+timestep	0.001				     #Set the integrator time step (default = 1.0fs for real units)
+
+# energy minimization
+
+#min_style       sd
+#minimize        1.0e-4 1.0e-6 100 1000
+
+#write_data      minimized_3PE.data
+
+#Create initial velocity distribution
+
+#velocity        all create 400.0 432567 dist uniform
+
+# NVT equilibration
+fix             1 all nvt temp 800.0 800.0 0.1
+
+#Output Style
+variable        Nevery equal 200                      #Specify the distance (in timesteps) between samples for computing ensemble aver$
+variable        Nrepeat equal 50                     #Specify the number of samples per output  of thermodynamic averages
+variable        Nfreq equal ${Nevery}*${Nrepeat}     #Specify the dump interval (in timesteps)
+
+variable        PotentialEnergy equal epair          #Call the intermolecular potential energy $PotentialEnergy
+variable        Pressure equal press                 #Call the pressure $Pressure
+variable        Temperature equal temp               #Call the instantaneous temperature $Temperature
+variable        Density equal density                #Call the instantaneous density $Density (will not change for NVT)
+
+fix             1a all ave/time ${Nevery} ${Nrepeat} ${Nfreq} v_Temperature v_Density v_PotentialEnergy v_Pressure file ave.parameters_nvteq.out format %.8g
+thermo_style    custom step temp density pe ke etotal fnorm press vol
+thermo_modify   warn ignore
+dump            1a all custom 5 dump.PE800K id type x y z vx vy vz fx fy fz
+dump_modify     1a sort id
+
+dump            1b all custom 5 dump_unwrap.PE800K id type xu yu zu vx vy vz fx fy fz
+dump_modify     1b sort id
+
+#Run it!
+thermo          5
+rerun           PE_nomin_800K.dump dump x y z vx vy vz fx fy fz
+
+unfix           1a
+unfix           1
+
+#write NVT equilibrated data file
+#write_data      NVTequilibrated_1PE_5ns.data
+
+#reset_timestep  0
+
+# NPT equilibration
+#fix             2 all npt temp 400.0 400.0 200.0 iso 1.0 1.0 2000.0
+#thermo_style    custom step temp density pe ke etotal press vol
+
+#fix             2a all ave/time ${Nevery} ${Nrepeat} ${Nfreq} v_Temperature v_Density v_PotentialEnergy v_Pressure file ave.parameters_npteq.out format %.8g
+#dump            2 all custom 5 dump_NPTeq.PE400K id type x y z vx vy vz
+#dump_modify     2 sort id
+
+#thermo          500
+#run             2500000
+
+# write equilibrated data file
+#write_data      NPTequilibrated_1PE_5ns.data
+#unfix           2a
+#unfix           2
+
+#reset_timestep  0
+
+#production run
+#fix             3 all nvt temp 400.0 400.0 200.0
+#thermo_style    custom step temp density pe ke etotal press vol
+
+#fix             3a all ave/time ${Nevery} ${Nrepeat} ${Nfreq} v_Temperature v_Density v_PotentialEnergy v_Pressure file ave.parameters_nvtpro.out format %.8g
+#dump            3 all custom 5 dump_NVTpro.PE400K id type x y z vx vy vz
+#dump_modify     3 sort id
+
+#thermo          500
+#run             500000
+
+# write the output data file
+#write_data      NVTproduction_3PE_1ns.data
