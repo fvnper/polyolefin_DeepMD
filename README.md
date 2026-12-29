@@ -24,8 +24,8 @@ data samples. Results and full datasets are not included.
 
 ## Main finding
 
-Along with lowering the force error, it is also important to validate the
-model in new simulations and assess their stability. 
+Lowering force errors improves model accuracy. However, it is also important to validate the
+model in new simulations and assess their stability. Active learning aids in improving this stability. 
 
 ## Workflow
 
