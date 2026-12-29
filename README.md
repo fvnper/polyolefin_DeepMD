@@ -1,9 +1,8 @@
 # Machine-learned interaction potentials for polyethylene
 
 The goal of this project was to develop machine-learned (ML) potentials for polyolefins,
-the family of plastics that includes polyethylene. An ML potential is a neural network
-that learns the forces between atoms from reference simulations, and can then run
-simulations of its own.
+the family of plastics that includes polyethylene. For this work, we used the DeepMD model to train the input from reference classical 
+MD simulations.
 
 This repository shows the workflow for polyethylene: training Deep Potential (DeePMD)
 models, running molecular dynamics with them, and improving them with active learning.
@@ -15,19 +14,18 @@ models, running molecular dynamics with them, and improving them with active lea
 **Surbhi Kumari**, graduate research at Georgia Tech, 2022–2023, presented in part at
 APS 2023.
 
-**My role:** this was my own project, supervised by Prof. Thomas E. Gartner III. I carried
+**My role:** this was a part of my initial PhD project, supervised by Prof. Thomas E. Gartner III. I carried
 out the full workflow, from the reference simulations and data preparation to model
 training, active learning and analysis.
 
 **This repository shows selected workflow examples from a larger project on
 polyolefins.** It contains representative inputs, code, one trained model and small
-data samples. Results and full datasets are not included. The examples were compiled
-in 2026.
+data samples. Results and full datasets are not included. 
 
 ## Main finding
 
-Low force error is not enough to judge a model. It is also important to validate the
-model in new simulations and assess their stability, not just minimize its force errors.
+Along with lowering the force error, it is also important to validate the
+model in new simulations and assess their stability. 
 
 ## Workflow
 
